@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grades</title>
+<style>
+:root{--bg:#f4f2ed;--card:#fdfcfa;--tx:#2b2d33;--mu:#85888f;--bd:#e5e2db;--ac:#3730a3;--ok:#15803d;--bad:#c93434;--wa:#a16207;--chip:#ece9e2;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121317;--card:#1a1c22;--tx:#e9eaee;--mu:#80858f;--bd:#2a2d35;--ac:#6366f1;--ok:#4ade80;--bad:#f87171;--wa:#fbbf24;--chip:#23262e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121317;--card:#1a1c22;--tx:#e9eaee;--mu:#80858f;--bd:#2a2d35;--ac:#6366f1;--ok:#4ade80;--bad:#f87171;--wa:#fbbf24;--chip:#23262e;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:680px;margin:0 auto;padding:20px 16px 40px}
+button,input,textarea{font:inherit;color:var(--tx)}
+button{cursor:pointer;border:1px solid var(--bd);background:var(--card);border-radius:8px;padding:6px 12px}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff}
+button.x{color:var(--bad)}button.on{background:var(--wa);border-color:var(--wa);color:#fff}
+button.sel{border-color:var(--ac);color:var(--ac);font-weight:600}
+button.l{border:0;background:none;color:var(--mu);padding:0}
+input,textarea{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:7px 9px;width:100%;min-width:0}
+input::placeholder,textarea::placeholder{color:var(--mu);opacity:.7}
+input:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:-1px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:8px 0 18px;flex-wrap:wrap}
+.big{font-size:34px;font-weight:650;letter-spacing:-.02em;line-height:1.1}
+.mu{color:var(--mu);font-size:13px}h2{margin:0;font-size:22px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
+.list{background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow:hidden;position:relative;box-shadow:0 1px 3px rgba(40,35,20,.07)}
+.r{display:flex;justify-content:space-between;gap:12px;padding:13px 14px;border-top:1px solid var(--bd);cursor:pointer;align-items:center}
+.r:first-child{border-top:0}.r:hover{background:var(--chip)}
+.r .v{white-space:nowrap;text-align:right}.r b{font-weight:600}
+.bar{height:4px;background:var(--chip);border-radius:4px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--ac)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.chip{background:var(--chip);border-radius:6px;padding:1px 7px;font-size:12px;color:var(--mu)}
+.chip.e{text-decoration:line-through}.chip.d{opacity:.5}
+.warn{color:var(--wa);font-size:13px;margin:8px 0}.ok{color:var(--ok)}.bad{color:var(--bad)}
+dialog{border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);width:calc(100% - 24px);max-width:460px;padding:0;max-height:88vh}
+dialog::backdrop{background:rgba(20,18,10,.4)}
+dialog{box-shadow:0 10px 40px rgba(0,0,0,.2)}
+.in{padding:16px}
+.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.f{display:block;margin-bottom:10px;font-size:13px;color:var(--mu)}.f input{margin-top:3px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kid{display:grid;grid-template-columns:minmax(0,1fr) 62px 62px 80px 34px;gap:6px;margin-bottom:10px;align-items:center;background:var(--chip);border:1px solid var(--bd);border-radius:10px;padding:8px}
+.kid .t{font-size:11px;color:var(--mu);grid-column:1/-1;margin-top:2px}
+.err{color:var(--bad);font-size:13px;min-height:18px;margin:6px 0}
+h4{margin:14px 0 6px;font-size:13px;color:var(--mu);font-weight:600}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.kid button{padding:6px 0;text-align:center}
+.fx{width:140px;text-align:center}
+button{transition:background .12s,border-color .12s,filter .12s,color .12s}
+button:hover{background:var(--chip);border-color:var(--mu)}
+button.p:hover{background:var(--ac);border-color:var(--ac);filter:brightness(1.12)}
+button.x:hover{background:rgba(220,38,38,.1);border-color:var(--bad)}
+button.on:hover{background:var(--wa);border-color:var(--wa);filter:brightness(1.1)}
+button.sel:hover{border-color:var(--ac)}
+button.l:hover{background:none;border:0;color:var(--tx)}
+.bar2{display:flex;justify-content:flex-end;margin-bottom:2px}
+.dd{position:relative}
+.ib{width:36px;height:36px;padding:0;font-size:17px;border-radius:10px}
+.menu{position:absolute;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:4px;min-width:176px;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.14)}
+.mi{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 10px}
+.mi.sel{color:var(--ac);font-weight:600}
+.mh{font-size:11px;color:var(--mu);padding:6px 10px 2px;text-transform:uppercase;letter-spacing:.05em}
+.sws{display:flex;gap:7px;padding:6px 10px 8px;flex-wrap:wrap}
+.sw{width:24px;height:24px;border-radius:50%;padding:0;border:2px solid transparent}
+.sw.sel,.sw.sel:hover{border-color:var(--tx)}
+.foot{margin-top:36px;text-align:center}
+.hd{cursor:grab;color:var(--mu);touch-action:none;user-select:none;padding:0 2px;letter-spacing:-2px}
+.r.drag{background:var(--chip);box-shadow:0 4px 14px rgba(0,0,0,.2);position:relative;z-index:2;cursor:grabbing}
+textarea{height:84px;resize:vertical;margin:10px 0 6px}
+</style>
+</head>
+<body>
+<div class="w"><div class="bar2"><div class="dd"><button class="ib" id="tbtn" data-a="tmenu" aria-label="Theme" aria-haspopup="true"></button><div class="menu" id="menu" hidden></div></div></div><div id="app"></div><div class="foot"><button data-a="settings">Backup</button></div></div>
+<dialog id="dlg"></dialog>
+<dialog id="dlg2"></dialog>
+<script>
+const $=s=>document.querySelector(s),KEY='gradecalc-v1',TK='gradecalc-theme';
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S=load()||{courses:[],active:null},ctx=null,DL=null,act2=[];
+let theme='system';try{theme=localStorage.getItem(TK)||'system'}catch(e){}
+const AK='gradecalc-accent',ACC={indigo:['#3730a3','#6366f1'],teal:['#0f766e','#0d9488'],green:['#15803d','#16a34a'],orange:['#c2410c','#ea580c'],rose:['#be123c','#e11d48'],violet:['#6d28d9','#7c3aed']};
+let accent='indigo',isDk=false;try{accent=localStorage.getItem(AK)||'indigo'}catch(e){}
+function applyTheme(){const r=document.documentElement;theme==='system'?r.removeAttribute('data-theme'):r.setAttribute('data-theme',theme);let dk=theme==='dark';if(theme==='system'){try{dk=matchMedia('(prefers-color-scheme: dark)').matches}catch(e){}}isDk=dk;r.style.setProperty('--ac',(ACC[accent]||ACC.indigo)[dk?1:0]);renderTheme()}
+function renderTheme(){const ic={system:'◐',light:'☀',dark:'☾'};$('#tbtn').textContent=ic[theme];$('#menu').innerHTML='<div class="mh">Mode</div>'+['system','light','dark'].map(t=>`<button class="mi ${theme===t?'sel':''}" data-a="theme" data-v="${t}">${ic[t]} ${t[0].toUpperCase()+t.slice(1)}</button>`).join('')+'<div class="mh">Color</div><div class="sws">'+Object.keys(ACC).map(k=>`<button class="sw ${accent===k?'sel':''}" data-a="accent" data-v="${k}" style="background:${ACC[k][isDk?1:0]}" title="${k}" aria-label="${k}"></button>`).join('')+'</div>'}
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme())}catch(e){}
+applyTheme();
+try{window.claude&&claude.use('downloads').then(d=>DL=d).catch(()=>{})}catch(e){}
+const uid=()=>Math.random().toString(36).slice(2,9),clone=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{if(v===''||v==null)return null;const n=parseFloat(v);return isNaN(n)?null:n};
+const f=(v,d=1)=>v==null?'—':String(Math.round(v*10**d)/10**d);
+const SC=[[95,'A',4],[90,'A-',3.67],[85,'B+',3.33],[80,'B',3],[75,'B-',2.67],[70,'C+',2.33],[65,'C',2],[60,'C-',1.67],[55,'D+',1.33],[50,'D',1],[0,'F',0]];
+const letter=p=>{if(p==null)return['—',null];p=Math.round(p*10)/10;return SC.find(s=>p>=s[0]).slice(1)};
+const cur=()=>S.courses.find(x=>x.id===S.active);
+
+function calc(c){
+  let W=0,C=0,E=0,R=0;const det={};c.items.forEach(i=>R+=i.weight);
+  for(const it of c.items){
+    if(it.type==='single'){
+      if(it.excused){det[it.id]={ex:true};continue}
+      W+=it.weight;
+      if(it.score!=null){const p=it.score/(it.max||100);C+=it.weight;E+=it.weight*p;det[it.id]={pct:p*100,earned:it.weight*p}}else det[it.id]={};
+    }else{
+      const act=it.children.filter(k=>!k.excused);
+      if(!act.length){det[it.id]={ex:true};continue}
+      const gr=act.filter(k=>k.score!=null).map(k=>({k,p:k.score/(k.max||100)})).sort((a,b)=>a.p-b.p);
+      const drop=gr.length>(it.drop||0)?gr.slice(0,it.drop||0):[];
+      const dids=new Set(drop.map(x=>x.k.id)),n=act.length-drop.length,w=it.weight/n;
+      const kept=gr.filter(x=>!dids.has(x.k.id));
+      W+=it.weight;kept.forEach(x=>{C+=w;E+=w*x.p});
+      det[it.id]={w,dids,pct:kept.length?kept.reduce((a,x)=>a+x.p,0)/kept.length*100:null,earned:kept.reduce((a,x)=>a+x.p,0)*w};
+    }
+  }
+  const g=C>0?E/C*100:null;let need=null;
+  if(c.target!=null&&W>C)need=(c.target*W/100-E)/(W-C)*100;
+  const s=W?R/W:1;return{W,C,E,R,s,Es:E*s,cur:g,need,det,done:W?C/W*100:0};
+}
+
+function render(){
+  const c=cur();let h='';
+  if(!c){
+    let pts=0,cr=0;
+    S.courses.forEach(x=>{const r=calc(x);if(r.cur!=null&&x.credits>0){pts+=letter(r.cur)[1]*x.credits;cr+=x.credits}});
+    h+=`<div class="top"><div><div class="mu">Overall GPA</div><div class="big">${cr?(pts/cr).toFixed(2):'—'}</div></div><div class="row"><button class="p" data-a="addC">+ Course</button></div></div>`;
+    h+=S.courses.length?'<div class="list">'+S.courses.map(x=>{const r=calc(x);return`<div class="r" data-a="sel" data-c="${x.id}"><div style="display:flex;gap:10px;min-width:0"><span class="hd" title="Drag to reorder">⋮⋮</span><span>${esc(x.name)}<br><span class="mu">${x.credits||0} credits</span></span></div><span class="v"><b>${r.cur==null?'—':f(r.cur)+'%'}</b> <span class="mu">${letter(r.cur)[0]}</span></span></div>`}).join('')+'</div><button class="p" data-a="addC" style="width:100%;margin-top:14px;padding:10px;text-align:center">+ Course</button>':'<div class="mu">No courses yet. Add one to get started.</div>';
+  }else{
+    const r=calc(c),raw=c.items.reduce((a,i)=>a+i.weight,0);
+    h+=`<button class="l" data-a="home">← All courses</button><div class="top"><div><h2>${esc(c.name)}</h2><div class="mu">${c.credits||0} credits${c.target!=null?' · target '+c.target+'%':''}</div><div class="mu">Earned <b>${f(r.Es,2)}</b> / ${f(r.R,2)}% of the course</div></div><div class="big">${r.cur==null?'—':f(r.cur)+'%'} <span class="mu" style="font-size:18px">${letter(r.cur)[0]}</span></div></div>`;
+    h+=`<div class="bar"><i style="width:${r.done}%"></i></div><div class="mu">${f(r.done,0)}% of the course graded`;
+    if(r.need!=null)h+=` · needs <span class="${r.need>100?'bad':r.need<=0?'ok':''}">${r.need<=0?'nothing more':r.need>100?'more than 100% (out of reach)':f(r.need)+'%'}</span> on the rest`;
+    h+='</div>';
+    if(Math.abs(raw-100)>.01&&c.items.length)h+=`<div class="warn">Weights add up to ${f(raw,2)}%, not 100%.</div>`;
+    h+='<div style="height:14px"></div>';
+    h+=c.items.length?'<div class="list">'+c.items.map(it=>{
+      const d=r.det[it.id]||{};let sub='';
+      const right=d.ex?'<span class="mu">excused</span>':d.pct!=null?`<b>${f(d.pct)}%</b><div class="mu">${f(d.earned*r.s,2)} / ${f(it.weight*r.s,2)}%</div>`:'<span class="mu">—</span>';
+      if(it.type==='group')sub='<div class="chips">'+it.children.map(k=>{const dr=d.dids&&d.dids.has(k.id);return`<span class="chip ${k.excused?'e':''} ${dr?'d':''}">${k.score==null?'–':f(k.score/(k.max||100)*100,0)}</span>`}).join('')+'</div>';
+      return`<div class="r" data-a="editI" data-i="${it.id}"><div style="display:flex;gap:10px;min-width:0"><span class="hd" title="Drag to reorder">⋮⋮</span><div style="min-width:0"><span>${esc(it.name)}</span> <span class="mu">${it.weight}%</span>${sub}</div></div><span class="v">${right}</span></div>`}).join('')+'</div>':'<div class="mu">Nothing here yet.</div>';
+    h+='<div class="row" style="margin-top:14px"><button class="p" data-a="addS">+ Assessment</button><button data-a="addG">+ Group</button><span style="flex:1"></span><button data-a="editC">Edit course</button></div>';
+  }
+  $('#app').innerHTML=h;
+}
+
+const dlg=$('#dlg'),dlg2=$('#dlg2');
+function draftDet(){const c=cur(),d=ctx.draft,items=c.items.some(i=>i.id===d.id)?c.items.map(i=>i.id===d.id?d:i):[...c.items,d];return calc({...c,items}).det[d.id]||{}}
+const kidTag=(k,d)=>k.excused?'excused':d.dids&&d.dids.has(k.id)?'dropped':k.score==null?'not graded':f(d.w*k.score/(k.max||100),2)+'% earned';
+const gwText=d=>d.w!=null?`Each item is worth up to ${f(d.w,2)}% of the course`:'';
+function refreshTags(){if(!ctx||ctx.draft.type!=='group')return;const d=draftDet(),g=$('#gw');if(g&&ctx.draft.children.length)g.textContent=gwText(d);dlg.querySelectorAll('[data-t]').forEach(el=>{const k=ctx.draft.children.find(x=>x.id===el.dataset.t);if(k)el.textContent=kidTag(k,d)})}
+const inp=(fl,v,ph,n,k)=>`<input data-f="${fl}" ${k?`data-k="${k}"`:''} ${n?'type="number" step="any" min="0"':''} value="${esc(v)}" placeholder="${ph}">`;
+
+function renderDlg(){
+  let h='';const head=t=>`<div class="dh"><b>${t}</b><button data-a="x" aria-label="Close">✕</button></div>`;
+  if(ctx.t==='settings'){
+    h=head('Backup')+`<div class="mu">Export saves all courses to a file. Importing replaces what is currently here.</div><div class="row" style="margin-top:10px"><button data-a="exp">Export</button><button data-a="imp">Import file…</button><input type="file" id="fi" accept=".json,application/json" hidden></div><textarea id="ta" placeholder="Or paste exported JSON here"></textarea><button data-a="impT">Import pasted text</button><div id="msg" class="mu" style="margin-top:8px"></div>`;
+  }else{
+    const d=ctx.draft,N=ctx.isNew;let foot=`<div class="row sp">${N?'<span></span>':`<button class="x" data-a="del">Delete</button>`}<span class="row">`;
+    if(ctx.t==='course'){
+      h=head(N?'New course':'Edit course')+`<label class="f">Name${inp('name',d.name,'e.g. Calculus I')}</label><div class="g2"><label class="f">Credits${inp('credits',d.credits,'e.g. 3',1)}</label><label class="f">Target %${inp('target',d.target,'e.g. 90',1)}</label></div>`;
+    }else if(d.type==='single'){
+      h=head(N?'New assessment':'Edit assessment')+`<label class="f">Name${inp('name',d.name,'e.g. Midterm exam')}</label><div class="g2"><label class="f">Weight %${inp('weight',d.weight,'e.g. 30',1)}</label><span></span><label class="f">Score${inp('score',d.score,'Not graded yet',1)}</label><label class="f">Out of${inp('max',d.max,'100',1)}</label></div>`;
+      foot+=`<button class="fx ${d.excused?'on':''}" data-a="exc">${d.excused?'Excused':'Mark as excused'}</button>`;
+    }else{
+      const dt=draftDet();
+      h=head(N?'New group':'Edit group')+`<label class="f">Name${inp('name',d.name,'e.g. Quizzes')}</label><div class="g2"><label class="f">Group weight %${inp('weight',d.weight,'e.g. 20',1)}</label><label class="f">Drop lowest${inp('drop',d.drop,'0',1)}</label></div>`
+      +`<div class="mu" id="gw" style="margin-bottom:8px;min-height:18px">${d.children.length?gwText(dt):'Add the items of this group (quizzes, labs…).'}</div>`
+      +d.children.map((k,i)=>`<div class="kid">${inp('kname',k.name,'Item '+(i+1),0,k.id)}${inp('kscore',k.score,'score',1,k.id).replace('<input','<input '+(k.excused?'disabled':''))}${inp('kmax',k.max,'100',1,k.id)}<button class="${k.excused?'on':''}" data-a="exc" data-k="${k.id}">${k.excused?'Excused':'Excuse'}</button><button class="x" data-a="delK" data-k="${k.id}" aria-label="Remove">✕</button><span class="t" data-t="${k.id}">${kidTag(k,dt)}</span></div>`).join('')
+      +`<div class="row" style="margin:8px 0 4px"><button data-a="addK" data-n="1">+ 1</button><button data-a="addK" data-n="5">+ 5</button></div>`;
+    }
+    h+=`<div class="err" id="err"></div>`+foot+`<button class="p" data-a="save">${N?(ctx.t==='course'?'Create':'Add'):'Save'}</button></span></div>`;
+  }
+  dlg.innerHTML=`<div class="in">${h}</div>`;
+}
+function openEditor(t,draft,isNew){ctx={t,draft,isNew,orig:JSON.stringify(draft)};renderDlg();if(!dlg.open)dlg.showModal()}
+const dirty=()=>ctx&&ctx.t!=='settings'&&JSON.stringify(ctx.draft)!==ctx.orig;
+function fail(m){$('#err').textContent='Please fill in: '+m.join(', ')+'.';return false}
+function saveDraft(){
+  const d=ctx.draft,miss=[];if(!d.name.trim())miss.push('name');
+  if(ctx.t==='course'){
+    if(miss.length)return fail(miss);
+    const v={name:d.name.trim(),credits:d.credits,target:d.target};
+    if(ctx.isNew){const x={id:uid(),...v,items:[]};S.courses.push(x);S.active=x.id}else Object.assign(cur(),v);
+  }else{
+    if(!(d.weight>0))miss.push('weight');
+    if(d.type==='group'&&!d.children.length)miss.push('at least one item');
+    if(miss.length)return fail(miss);
+    const it=clone(d);it.name=d.name.trim();
+    if(it.type==='group'){it.drop=it.drop||0;it.children.forEach((k,i)=>k.name=(k.name||'').trim()||'Item '+(i+1))}
+    const c=cur(),ix=c.items.findIndex(i=>i.id===it.id);ix<0?c.items.push(it):c.items[ix]=it;
+  }
+  save();return true;
+}
+function ask(title,text,btns){act2=btns;dlg2.innerHTML=`<div class="in"><b>${title}</b><p class="mu">${text}</p><div class="row" style="justify-content:flex-end">${btns.map((b,i)=>`<button class="${b.cls||''}" data-b="${i}">${b.label}</button>`).join('')}</div></div>`;dlg2.showModal();const pb=dlg2.querySelector('button.p');if(pb)pb.focus()}
+function requestClose(){
+  if(!dirty()){dlg.close();return}
+  ask('Save changes?','You have unsaved changes.',[{label:'Keep editing'},{label:'Discard',cls:'x',fn:()=>dlg.close()},{label:'Save',cls:'p',fn:()=>{if(saveDraft())dlg.close()}}]);
+}
+dlg.addEventListener('close',()=>{ctx=null;render()});
+dlg.addEventListener('cancel',e=>{e.preventDefault();requestClose()});
+dlg.addEventListener('click',e=>{if(e.target===dlg)requestClose()});
+dlg2.addEventListener('click',e=>{if(e.target===dlg2){dlg2.close();return}const b=e.target.closest('[data-b]');if(b){dlg2.close();const x=act2[+b.dataset.b];x.fn&&x.fn()}});
+
+const msg=t=>{const m=$('#msg');if(m)m.textContent=t};
+function doImport(txt){
+  try{const d=JSON.parse(txt);if(!d||!Array.isArray(d.courses))throw 0;d.courses.forEach(c=>{if(!c.id||!Array.isArray(c.items))throw 0});
+    S={courses:d.courses,active:null};save();msg('Imported '+d.courses.length+' course(s).');render()}
+  catch(e){msg('That does not look like a valid export.')}
+}
+function askImport(txt){if(!txt.trim()){msg('Nothing to import.');return}ask('Replace all data?','Importing replaces every course currently saved here.',[{label:'Cancel'},{label:'Import',cls:'p',fn:()=>doImport(txt)}])}
+async function exportData(){
+  const json=JSON.stringify({app:'gradecalc',version:1,courses:S.courses},null,2);
+  if(DL){try{await DL.save({filename:'grades-backup.json',data:json});msg('Export ready.');return}catch(e){if(e&&e.code==='declined'){msg('Export cancelled.');return}}}
+  const ta=$('#ta');ta.value=json;ta.select();msg('Downloads are unavailable here. Copy the text above and keep it somewhere safe.');
+}
+
+document.addEventListener('click',e=>{
+  const m=$('#menu');if(m&&!e.target.closest('.dd'))m.hidden=true;if(e.target.closest('.hd'))return;const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,c=cur();
+  if(a==='sel'){S.active=b.dataset.c;save();render()}
+  else if(a==='home'){S.active=null;save();render()}
+  else if(a==='addC')openEditor('course',{name:'',credits:null,target:null},true);
+  else if(a==='editC')openEditor('course',{name:c.name,credits:c.credits??null,target:c.target??null},false);
+  else if(a==='addS')openEditor('item',{id:uid(),type:'single',name:'',weight:null,score:null,max:null,excused:false},true);
+  else if(a==='addG')openEditor('item',{id:uid(),type:'group',name:'',weight:null,drop:null,children:[]},true);
+  else if(a==='editI')openEditor('item',clone(c.items.find(i=>i.id===b.dataset.i)),false);
+  else if(a==='settings'){ctx={t:'settings'};renderDlg();dlg.showModal()}
+  else if(a==='tmenu'){const m=$('#menu');m.hidden=!m.hidden}
+  else if(a==='accent'){accent=b.dataset.v;try{localStorage.setItem(AK,accent)}catch(e){}applyTheme()}
+  else if(a==='theme'){theme=b.dataset.v;try{localStorage.setItem(TK,theme)}catch(e){}applyTheme();$('#menu').hidden=true}
+  else if(a==='x')requestClose();
+  else if(a==='save'){if(saveDraft())dlg.close()}
+  else if(a==='del'){
+    if(ctx.t==='course')ask('Delete course?',`“${esc(c.name)}” and all its grades will be removed. This cannot be undone.`,[{label:'Cancel'},{label:'Delete',cls:'x',fn:()=>{S.courses=S.courses.filter(x=>x!==c);S.active=null;save();dlg.close()}}]);
+    else{const id=ctx.draft.id;ask('Delete this item?',`“${esc(ctx.draft.name||'Untitled')}” will be removed. This cannot be undone.`,[{label:'Cancel'},{label:'Delete',cls:'x',fn:()=>{c.items=c.items.filter(i=>i.id!==id);save();dlg.close()}}])}
+  }
+  else if(a==='exc'){const t=b.dataset.k?ctx.draft.children.find(k=>k.id===b.dataset.k):ctx.draft;t.excused=!t.excused;renderDlg()}
+  else if(a==='addK'){for(let i=0;i<+b.dataset.n;i++)ctx.draft.children.push({id:uid(),name:'',score:null,max:null,excused:false});renderDlg()}
+  else if(a==='delK'){ctx.draft.children=ctx.draft.children.filter(k=>k.id!==b.dataset.k);renderDlg()}
+  else if(a==='exp')exportData();
+  else if(a==='imp')$('#fi').click();
+  else if(a==='impT')askImport($('#ta').value);
+});
+dlg.addEventListener('keydown',e=>{if(e.key==='Enter'&&ctx&&ctx.draft&&e.target.tagName==='INPUT'){e.preventDefault();if(saveDraft())dlg.close()}});
+dlg.addEventListener('input',e=>{
+  const t=e.target,fl=t.dataset.f;if(!fl||!ctx||!ctx.draft)return;
+  const d=ctx.draft,v=t.value,k=t.dataset.k?d.children.find(x=>x.id===t.dataset.k):null;
+  ({name:()=>d.name=v,credits:()=>d.credits=num(v),target:()=>d.target=num(v),weight:()=>d.weight=num(v),drop:()=>d.drop=num(v),score:()=>d.score=num(v),max:()=>d.max=num(v),kname:()=>k.name=v,kscore:()=>k.score=num(v),kmax:()=>k.max=num(v)})[fl]();
+  const er=$('#err');if(er)er.textContent='';refreshTags();
+});
+let dg=null;
+function flip(list,mv,fn){const els=[...list.children].filter(x=>x!==mv),first=els.map(x=>x.getBoundingClientRect().top);fn();els.forEach((x,i)=>{x.style.transition='none';x.style.transform='';const d=first[i]-x.getBoundingClientRect().top;if(d){x.style.transform=`translateY(${d}px)`;x.getBoundingClientRect();x.style.transition='transform .22s cubic-bezier(.2,.8,.2,1)';x.style.transform=''}})}
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('.hd');if(!h)return;e.preventDefault();const row=h.closest('.r');dg={row,list:row.parentNode,dy:0,grab:e.clientY-row.getBoundingClientRect().top};row.classList.add('drag');try{h.setPointerCapture(e.pointerId)}catch(x){}});
+document.addEventListener('pointermove',e=>{if(!dg)return;const {row,list}=dg,y=e.clientY-list.getBoundingClientRect().top;let before=null;for(const r of [...list.children]){if(r===row)continue;if(y<r.offsetTop+r.offsetHeight/2){before=r;break}}if(before!==row.nextElementSibling)flip(list,row,()=>list.insertBefore(row,before));const L=row.getBoundingClientRect().top-dg.dy;dg.dy=e.clientY-dg.grab-L;row.style.transform=`translateY(${dg.dy}px)`});
+const endDrag=()=>{if(!dg)return;const {row,list}=dg,ids=[...list.children].map(x=>x.dataset.i||x.dataset.c),c=cur();dg=null;row.style.transition='transform .2s cubic-bezier(.2,.8,.2,1)';row.style.transform='';setTimeout(()=>{(c?c.items:S.courses).sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));save();render()},200)};
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+document.addEventListener('change',e=>{
+  if(e.target.id==='fi'){const fl=e.target.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>askImport(String(r.result));r.readAsText(fl)}
+});
+render();
+</script>
+</body>
+</html>
