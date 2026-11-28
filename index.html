@@ -38,7 +38,16 @@ dialog::backdrop{background:rgba(20,18,10,.4)}
 dialog{box-shadow:0 10px 40px rgba(0,0,0,.2)}
 .in{padding:16px}
 .dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.f{display:block;margin-bottom:10px;font-size:13px;color:var(--mu)}.f input{margin-top:3px}
+.f{display:block;margin-bottom:10px;font-size:13px;color:var(--mu)}.f input,.f select{margin-top:3px}
+select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:7px 9px;width:100%;min-width:0}
+select:focus{outline:2px solid var(--ac);outline-offset:-1px}
+.gr{display:flex;gap:8px}
+.gt{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px 14px;min-width:118px;box-shadow:0 1px 3px rgba(40,35,20,.07)}
+.gt b{display:block;font-size:30px;font-weight:650;line-height:1.15;letter-spacing:-.02em}
+.gt .mu{font-size:12px;min-height:16px}
+.gt.fin{border:2px solid var(--ac);padding:7px 13px;cursor:pointer;transition:filter .12s}
+.gt.fin:hover{filter:brightness(1.08)}
+.gt.fin b{color:var(--ac)}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .kid{display:grid;grid-template-columns:minmax(0,1fr) 62px 62px 80px 34px;gap:6px;margin-bottom:10px;align-items:center;background:var(--chip);border:1px solid var(--bd);border-radius:10px;padding:8px}
 .kid .t{font-size:11px;color:var(--mu);grid-column:1/-1;margin-top:2px}
@@ -95,6 +104,8 @@ const f=(v,d=1)=>v==null?'—':String(Math.round(v*10**d)/10**d);
 const SC=[[95,'A',4],[90,'A-',3.67],[85,'B+',3.33],[80,'B',3],[75,'B-',2.67],[70,'C+',2.33],[65,'C',2],[60,'C-',1.67],[55,'D+',1.33],[50,'D',1],[0,'F',0]];
 const letter=p=>{if(p==null)return['—',null];p=Math.round(p*10)/10;return SC.find(s=>p>=s[0]).slice(1)};
 const cur=()=>S.courses.find(x=>x.id===S.active);
+const LET=SC.map(s=>s[1]);
+const finalOf=(c,r)=>{const o=LET.includes(c.override)?SC.find(s=>s[1]===c.override):null;return o?[o[1],o[2],true]:[...letter(r.cur),false]};
 
 function calc(c){
   let W=0,C=0,E=0,R=0;const det={};c.items.forEach(i=>R+=i.weight);
@@ -123,12 +134,12 @@ function render(){
   const c=cur();let h='';
   if(!c){
     let pts=0,cr=0;
-    S.courses.forEach(x=>{const r=calc(x);if(r.cur!=null&&x.credits>0){pts+=letter(r.cur)[1]*x.credits;cr+=x.credits}});
+    S.courses.forEach(x=>{const r=calc(x);const fg=finalOf(x,r);if(fg[1]!=null&&x.credits>0){pts+=fg[1]*x.credits;cr+=x.credits}});
     h+=`<div class="top"><div><div class="mu">Overall GPA</div><div class="big">${cr?(pts/cr).toFixed(2):'—'}</div></div><div class="row"><button class="p" data-a="addC">+ Course</button></div></div>`;
-    h+=S.courses.length?'<div class="list">'+S.courses.map(x=>{const r=calc(x);return`<div class="r" data-a="sel" data-c="${x.id}"><div style="display:flex;gap:10px;min-width:0"><span class="hd" title="Drag to reorder">⋮⋮</span><span>${esc(x.name)}<br><span class="mu">${x.credits||0} credits</span></span></div><span class="v"><b>${r.cur==null?'—':f(r.cur)+'%'}</b> <span class="mu">${letter(r.cur)[0]}</span></span></div>`}).join('')+'</div><button class="p" data-a="addC" style="width:100%;margin-top:14px;padding:10px;text-align:center">+ Course</button>':'<div class="mu">No courses yet. Add one to get started.</div>';
+    h+=S.courses.length?'<div class="list">'+S.courses.map(x=>{const r=calc(x),fg=finalOf(x,r);return`<div class="r" data-a="sel" data-c="${x.id}"><div style="display:flex;gap:10px;min-width:0"><span class="hd" title="Drag to reorder">⋮⋮</span><span>${esc(x.name)}<br><span class="mu">${x.credits||0} credits</span></span></div><span class="v"><b>${r.cur==null?'—':f(r.cur)+'%'}</b> <span class="${fg[2]?'':'mu'}" style="${fg[2]?'color:var(--ac);font-weight:600':''}">${fg[0]}</span></span></div>`}).join('')+'</div><button class="p" data-a="addC" style="width:100%;margin-top:14px;padding:10px;text-align:center">+ Course</button>':'<div class="mu">No courses yet. Add one to get started.</div>';
   }else{
-    const r=calc(c),raw=c.items.reduce((a,i)=>a+i.weight,0);
-    h+=`<button class="l" data-a="home">← All courses</button><div class="top"><div><h2>${esc(c.name)}</h2><div class="mu">${c.credits||0} credits${c.target!=null?' · target '+c.target+'%':''}</div><div class="mu">Earned <b>${f(r.Es,2)}</b> / ${f(r.R,2)}% of the course</div></div><div class="big">${r.cur==null?'—':f(r.cur)+'%'} <span class="mu" style="font-size:18px">${letter(r.cur)[0]}</span></div></div>`;
+    const r=calc(c),fg=finalOf(c,r),cl=letter(r.cur)[0],raw=c.items.reduce((a,i)=>a+i.weight,0);
+    h+=`<button class="l" data-a="home">← All courses</button><div class="top"><div><h2>${esc(c.name)}</h2><div class="mu">${c.credits||0} credits${c.target!=null?' · target '+c.target+'%':''}</div><div class="mu">Earned <b>${f(r.Es,2)}</b> / ${f(r.R,2)}% of the course</div></div><div class="gr"><div class="gt"><div class="mu">Calculated grade</div><b>${cl}</b><div class="mu">${r.cur==null?'no scores yet':f(r.cur)+'%'}</div></div><div class="gt fin" data-a="editC" title="Click to change"><div class="mu">Final grade</div><b>${fg[0]}</b><div class="mu">${fg[2]?'set manually':r.cur==null?'\u00a0':'same as calculated'}</div></div></div></div>`;
     h+=`<div class="bar"><i style="width:${r.done}%"></i></div><div class="mu">${f(r.done,0)}% of the course graded`;
     if(r.need!=null)h+=` · needs <span class="${r.need>100?'bad':r.need<=0?'ok':''}">${r.need<=0?'nothing more':r.need>100?'more than 100% (out of reach)':f(r.need)+'%'}</span> on the rest`;
     h+='</div>';
@@ -158,7 +169,7 @@ function renderDlg(){
   }else{
     const d=ctx.draft,N=ctx.isNew;let foot=`<div class="row sp">${N?'<span></span>':`<button class="x" data-a="del">Delete</button>`}<span class="row">`;
     if(ctx.t==='course'){
-      h=head(N?'New course':'Edit course')+`<label class="f">Name${inp('name',d.name,'e.g. Calculus I')}</label><div class="g2"><label class="f">Credits${inp('credits',d.credits,'e.g. 3',1)}</label><label class="f">Target %${inp('target',d.target,'e.g. 90',1)}</label></div>`;
+      h=head(N?'New course':'Edit course')+`<label class="f">Name${inp('name',d.name,'e.g. Calculus I')}</label><div class="g2"><label class="f">Credits${inp('credits',d.credits,'e.g. 3',1)}</label><label class="f">Target %${inp('target',d.target,'e.g. 90',1)}</label></div><label class="f">Final grade (manual)<select data-f="override"><option value="">Not set \u2014 use calculated grade</option>${SC.map(s=>`<option value="${s[1]}" ${d.override===s[1]?'selected':''}>${s[1]} \u00b7 ${s[2].toFixed(2)}</option>`).join('')}</select></label><div class="mu" style="margin-bottom:4px">Use this if your professor adjusts the course grade. Your individual scores stay as they are, and the calculated grade is still shown.</div>`;
     }else if(d.type==='single'){
       h=head(N?'New assessment':'Edit assessment')+`<label class="f">Name${inp('name',d.name,'e.g. Midterm exam')}</label><div class="g2"><label class="f">Weight %${inp('weight',d.weight,'e.g. 30',1)}</label><span></span><label class="f">Score${inp('score',d.score,'Not graded yet',1)}</label><label class="f">Out of${inp('max',d.max,'100',1)}</label></div>`;
       foot+=`<button class="fx ${d.excused?'on':''}" data-a="exc">${d.excused?'Excused':'Mark as excused'}</button>`;
@@ -180,7 +191,7 @@ function saveDraft(){
   const d=ctx.draft,miss=[];if(!d.name.trim())miss.push('name');
   if(ctx.t==='course'){
     if(miss.length)return fail(miss);
-    const v={name:d.name.trim(),credits:d.credits,target:d.target};
+    const v={name:d.name.trim(),credits:d.credits,target:d.target,override:LET.includes(d.override)?d.override:null};
     if(ctx.isNew){const x={id:uid(),...v,items:[]};S.courses.push(x);S.active=x.id}else Object.assign(cur(),v);
   }else{
     if(!(d.weight>0))miss.push('weight');
@@ -205,7 +216,7 @@ dlg2.addEventListener('click',e=>{if(e.target===dlg2){dlg2.close();return}const 
 const msg=t=>{const m=$('#msg');if(m)m.textContent=t};
 function doImport(txt){
   try{const d=JSON.parse(txt);if(!d||!Array.isArray(d.courses))throw 0;d.courses.forEach(c=>{if(!c.id||!Array.isArray(c.items))throw 0});
-    S={courses:d.courses,active:null};save();msg('Imported '+d.courses.length+' course(s).');render()}
+    S={courses:d.courses.map(c=>({...c,override:LET.includes(c.override)?c.override:null})),active:null};save();msg('Imported '+d.courses.length+' course(s).');render()}
   catch(e){msg('That does not look like a valid export.')}
 }
 function askImport(txt){if(!txt.trim()){msg('Nothing to import.');return}ask('Replace all data?','Importing replaces every course currently saved here.',[{label:'Cancel'},{label:'Import',cls:'p',fn:()=>doImport(txt)}])}
@@ -220,8 +231,8 @@ document.addEventListener('click',e=>{
   const a=b.dataset.a,c=cur();
   if(a==='sel'){S.active=b.dataset.c;save();render()}
   else if(a==='home'){S.active=null;save();render()}
-  else if(a==='addC')openEditor('course',{name:'',credits:null,target:null},true);
-  else if(a==='editC')openEditor('course',{name:c.name,credits:c.credits??null,target:c.target??null},false);
+  else if(a==='addC')openEditor('course',{name:'',credits:null,target:null,override:null},true);
+  else if(a==='editC')openEditor('course',{name:c.name,credits:c.credits??null,target:c.target??null,override:c.override||null},false);
   else if(a==='addS')openEditor('item',{id:uid(),type:'single',name:'',weight:null,score:null,max:null,excused:false},true);
   else if(a==='addG')openEditor('item',{id:uid(),type:'group',name:'',weight:null,drop:null,children:[]},true);
   else if(a==='editI')openEditor('item',clone(c.items.find(i=>i.id===b.dataset.i)),false);
@@ -246,7 +257,7 @@ dlg.addEventListener('keydown',e=>{if(e.key==='Enter'&&ctx&&ctx.draft&&e.target.
 dlg.addEventListener('input',e=>{
   const t=e.target,fl=t.dataset.f;if(!fl||!ctx||!ctx.draft)return;
   const d=ctx.draft,v=t.value,k=t.dataset.k?d.children.find(x=>x.id===t.dataset.k):null;
-  ({name:()=>d.name=v,credits:()=>d.credits=num(v),target:()=>d.target=num(v),weight:()=>d.weight=num(v),drop:()=>d.drop=num(v),score:()=>d.score=num(v),max:()=>d.max=num(v),kname:()=>k.name=v,kscore:()=>k.score=num(v),kmax:()=>k.max=num(v)})[fl]();
+  ({name:()=>d.name=v,credits:()=>d.credits=num(v),target:()=>d.target=num(v),weight:()=>d.weight=num(v),drop:()=>d.drop=num(v),score:()=>d.score=num(v),max:()=>d.max=num(v),override:()=>d.override=v||null,kname:()=>k.name=v,kscore:()=>k.score=num(v),kmax:()=>k.max=num(v)})[fl]();
   const er=$('#err');if(er)er.textContent='';refreshTags();
 });
 let dg=null;
